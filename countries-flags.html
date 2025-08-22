@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Countries and Flags</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .search-container {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        #searchInput {
+            padding: 12px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 25px;
+            width: 300px;
+            max-width: 90%;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            outline: none;
+        }
+
+        .countries-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            padding: 20px 0;
+        }
+
+        .country-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .country-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.2);
+        }
+
+        .flag {
+            font-size: 3rem;
+            line-height: 1;
+        }
+
+        .country-info {
+            flex: 1;
+        }
+
+        .country-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .country-code {
+            font-size: 0.9rem;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .loading {
+            text-align: center;
+            color: white;
+            font-size: 1.2rem;
+            margin-top: 50px;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .countries-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .country-card {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌍 Countries and Flags</h1>
+        
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="Search for a country...">
+        </div>
+        
+        <div id="loadingMessage" class="loading">Loading countries...</div>
+        <div id="countriesGrid" class="countries-grid" style="display: none;"></div>
+    </div>
+
+    <script>
+        const countries = [
+            { name: "Afghanistan", code: "AF", flag: "🇦🇫" },
+            { name: "Albania", code: "AL", flag: "🇦🇱" },
+            { name: "Algeria", code: "DZ", flag: "🇩🇿" },
+            { name: "Argentina", code: "AR", flag: "🇦🇷" },
+            { name: "Armenia", code: "AM", flag: "🇦🇲" },
+            { name: "Australia", code: "AU", flag: "🇦🇺" },
+            { name: "Austria", code: "AT", flag: "🇦🇹" },
+            { name: "Bangladesh", code: "BD", flag: "🇧🇩" },
+            { name: "Belgium", code: "BE", flag: "🇧🇪" },
+            { name: "Brazil", code: "BR", flag: "🇧🇷" },
+            { name: "Bulgaria", code: "BG", flag: "🇧🇬" },
+            { name: "Canada", code: "CA", flag: "🇨🇦" },
+            { name: "Chile", code: "CL", flag: "🇨🇱" },
+            { name: "China", code: "CN", flag: "🇨🇳" },
+            { name: "Colombia", code: "CO", flag: "🇨🇴" },
+            { name: "Croatia", code: "HR", flag: "🇭🇷" },
+            { name: "Czech Republic", code: "CZ", flag: "🇨🇿" },
+            { name: "Denmark", code: "DK", flag: "🇩🇰" },
+            { name: "Egypt", code: "EG", flag: "🇪🇬" },
+            { name: "Estonia", code: "EE", flag: "🇪🇪" },
+            { name: "Finland", code: "FI", flag: "🇫🇮" },
+            { name: "France", code: "FR", flag: "🇫🇷" },
+            { name: "Germany", code: "DE", flag: "🇩🇪" },
+            { name: "Greece", code: "GR", flag: "🇬🇷" },
+            { name: "Hungary", code: "HU", flag: "🇭🇺" },
+            { name: "Iceland", code: "IS", flag: "🇮🇸" },
+            { name: "India", code: "IN", flag: "🇮🇳" },
+            { name: "Indonesia", code: "ID", flag: "🇮🇩" },
+            { name: "Iran", code: "IR", flag: "🇮🇷" },
+            { name: "Iraq", code: "IQ", flag: "🇮🇶" },
+            { name: "Ireland", code: "IE", flag: "🇮🇪" },
+            { name: "Israel", code: "IL", flag: "🇮🇱" },
+            { name: "Italy", code: "IT", flag: "🇮🇹" },
+            { name: "Japan", code: "JP", flag: "🇯🇵" },
+            { name: "Jordan", code: "JO", flag: "🇯🇴" },
+            { name: "Kazakhstan", code: "KZ", flag: "🇰🇿" },
+            { name: "Kenya", code: "KE", flag: "🇰🇪" },
+            { name: "Kuwait", code: "KW", flag: "🇰🇼" },
+            { name: "Latvia", code: "LV", flag: "🇱🇻" },
+            { name: "Lebanon", code: "LB", flag: "🇱🇧" },
+            { name: "Lithuania", code: "LT", flag: "🇱🇹" },
+            { name: "Luxembourg", code: "LU", flag: "🇱🇺" },
+            { name: "Malaysia", code: "MY", flag: "🇲🇾" },
+            { name: "Mexico", code: "MX", flag: "🇲🇽" },
+            { name: "Morocco", code: "MA", flag: "🇲🇦" },
+            { name: "Netherlands", code: "NL", flag: "🇳🇱" },
+            { name: "New Zealand", code: "NZ", flag: "🇳🇿" },
+            { name: "Nigeria", code: "NG", flag: "🇳🇬" },
+            { name: "North Korea", code: "KP", flag: "🇰🇵" },
+            { name: "Norway", code: "NO", flag: "🇳🇴" },
+            { name: "Pakistan", code: "PK", flag: "🇵🇰" },
+            { name: "Peru", code: "PE", flag: "🇵🇪" },
+            { name: "Philippines", code: "PH", flag: "🇵🇭" },
+            { name: "Poland", code: "PL", flag: "🇵🇱" },
+            { name: "Portugal", code: "PT", flag: "🇵🇹" },
+            { name: "Qatar", code: "QA", flag: "🇶🇦" },
+            { name: "Romania", code: "RO", flag: "🇷🇴" },
+            { name: "Russia", code: "RU", flag: "🇷🇺" },
+            { name: "Saudi Arabia", code: "SA", flag: "🇸🇦" },
+            { name: "Singapore", code: "SG", flag: "🇸🇬" },
+            { name: "Slovakia", code: "SK", flag: "🇸🇰" },
+            { name: "Slovenia", code: "SI", flag: "🇸🇮" },
+            { name: "South Africa", code: "ZA", flag: "🇿🇦" },
+            { name: "South Korea", code: "KR", flag: "🇰🇷" },
+            { name: "Spain", code: "ES", flag: "🇪🇸" },
+            { name: "Sri Lanka", code: "LK", flag: "🇱🇰" },
+            { name: "Sweden", code: "SE", flag: "🇸🇪" },
+            { name: "Switzerland", code: "CH", flag: "🇨🇭" },
+            { name: "Thailand", code: "TH", flag: "🇹🇭" },
+            { name: "Turkey", code: "TR", flag: "🇹🇷" },
+            { name: "Ukraine", code: "UA", flag: "🇺🇦" },
+            { name: "United Arab Emirates", code: "AE", flag: "🇦🇪" },
+            { name: "United Kingdom", code: "GB", flag: "🇬🇧" },
+            { name: "United States", code: "US", flag: "🇺🇸" },
+            { name: "Venezuela", code: "VE", flag: "🇻🇪" },
+            { name: "Vietnam", code: "VN", flag: "🇻🇳" }
+        ];
+
+        let allCountries = [...countries];
+
+        function createCountryCard(country) {
+            return `
+                <div class="country-card">
+                    <div class="flag">${country.flag}</div>
+                    <div class="country-info">
+                        <div class="country-name">${country.name}</div>
+                        <div class="country-code">${country.code}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderCountries(countriesToRender) {
+            const grid = document.getElementById('countriesGrid');
+            grid.innerHTML = countriesToRender.map(createCountryCard).join('');
+        }
+
+        function filterCountries(searchTerm) {
+            const filtered = allCountries.filter(country => 
+                country.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                country.code.toLowerCase().includes(searchTerm.toLowerCase())
+            );
+            renderCountries(filtered);
+        }
+
+        function initializePage() {
+            const loadingMessage = document.getElementById('loadingMessage');
+            const countriesGrid = document.getElementById('countriesGrid');
+            const searchInput = document.getElementById('searchInput');
+
+            setTimeout(() => {
+                loadingMessage.style.display = 'none';
+                countriesGrid.style.display = 'grid';
+                renderCountries(allCountries);
+            }, 500);
+
+            searchInput.addEventListener('input', (e) => {
+                filterCountries(e.target.value);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', initializePage);
+    </script>
+</body>
+</html>
